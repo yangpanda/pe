@@ -10,8 +10,9 @@
 - **自动部署**: Windows PE 启动后自动下载并执行部署脚本
 - **驱动管理**: 支持根据硬件型号自动匹配和注入驱动程序
 - **无人值守**: 通过 unattend.xml 实现 OOBE 阶段自动化
+- **软件自动安装**: 系统首次启动到桌面后自动使用 winget 安装常用软件
 
-部署流程：目标机器通过 PXE/iPXE 启动 → 加载 Windows PE → 自动分区 → 下载 Windows 镜像 → 应用镜像 → 注入驱动 → 配置启动 → 重启进入系统
+部署流程：目标机器通过 PXE/iPXE 启动 → 加载 Windows PE → 自动分区 → 下载 Windows 镜像 → 应用镜像 → 注入驱动 → 配置启动 → 重启进入系统 → 首次启动自动安装常用软件
 
 ## 项目结构
 
@@ -27,9 +28,11 @@
     ├── create-pe.bat          # WinPE 镜像构建脚本
     ├── deploy.ps1             # 主部署脚本
     ├── Inject-Drivers.ps1     # 驱动下载与注入脚本
+    ├── Install-Software.ps1   # 首次启动软件自动安装脚本
     ├── startnet.cmd           # WinPE 启动入口脚本
     ├── diskpart.txt           # 磁盘分区配置
-    └── unattend.xml           # Windows 无人值守安装配置
+    ├── unattend.xml           # Windows 无人值守安装配置
+    └── README-SoftwareInstall.md  # 软件自动安装说明文档
 ```
 
 ### 各目录说明
@@ -96,6 +99,7 @@ create-pe.bat
 │   ├── boot.wim                # WinPE 镜像（从构建输出复制）
 │   ├── deploy.ps1              # 主部署脚本
 │   ├── Inject-Drivers.ps1      # 驱动注入脚本
+│   ├── Install-Software.ps1    # 首次启动软件自动安装脚本
 │   ├── startnet.cmd            # WinPE 启动脚本
 │   ├── diskpart.txt            # 分区配置
 │   └── unattend.xml            # 无人值守配置
@@ -202,6 +206,43 @@ Windows 无人值守安装配置，控制 OOBE 阶段行为：
 - 隐藏无线网络设置页面
 - 关闭隐私设置
 - 自动创建本地管理员账户 (用户名: admin)
+- **首次启动自动运行软件安装脚本**（通过 `FirstLogonCommands` 配置）
+
+### winpe/Install-Software.ps1
+
+系统首次启动到桌面时自动运行的软件安装脚本：
+
+**默认安装的软件：**
+
+| 软件 | winget ID |
+|------|-----------|
+| 微信 | `Tencent.WeChat` |
+| 企业微信 | `Tencent.WeCom` |
+| Bandizip | `Bandisoft.Bandizip` |
+| QQ | `Tencent.QQ.NT` |
+| 搜狗输入法 | `Sogou.SogouInput` |
+| 腾讯会议 | `Tencent.TencentMeeting` |
+
+**工作原理：**
+1. 脚本被复制到 `C:\Windows\Setup\Scripts\Install-Software.ps1`
+2. 系统首次登录时通过 `FirstLogonCommands` 自动执行
+3. 检查并安装 winget（如未安装）
+4. 使用 winget 依次安装配置的软件
+5. 生成日志文件 `C:\Windows\Temp\SoftwareInstall.log`
+
+**自定义软件列表：**
+编辑 `$SoftwareList` 变量，添加或删除软件：
+
+```powershell
+$SoftwareList = @(
+    @{ Name = "软件名称"; Id = "winget软件ID" }
+)
+```
+
+**查找软件 ID：**
+```powershell
+winget search 软件名称
+```
 
 ### ipxe/menu.ipxe
 
@@ -236,7 +277,7 @@ item local    本地启动
 
 ### PowerShell 脚本规范
 
-- 使用 UTF-8 with BOM 编码保存
+- 使用 UTF-8 编码保存
 - 参数必须定义 `[CmdletBinding()]` 或使用 `param()` 块
 - 使用 `$ErrorActionPreference = "Stop"` 确保错误时停止执行
 - 所有外部命令调用后检查 `$LASTEXITCODE`
@@ -287,6 +328,13 @@ item local    本地启动
 - 检查驱动包 ZIP 文件是否可正常下载
 - 验证驱动包内是否包含有效的 .inf 驱动文件
 - 检查目标系统盘是否有足够空间解压驱动
+
+### 软件自动安装失败
+
+- **检查网络连接**: 首次启动需要联网下载 winget 和软件
+- **查看日志**: 检查 `C:\Windows\Temp\SoftwareInstall.log`
+- **手动安装 winget**: 如果自动安装失败，可手动下载安装 [App Installer](https://apps.microsoft.com/detail/9NBLGGH4NNS1)
+- **检查软件 ID**: 确认 `Install-Software.ps1` 中的软件 ID 正确且存在于 winget 仓库
 
 ### 系统启动失败
 
