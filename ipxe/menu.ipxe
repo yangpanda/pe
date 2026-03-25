@@ -1,0 +1,20 @@
+#!ipxe
+
+set base_url http://192.168.100.213:18088
+
+menu 群晖 PXE 菜单
+item winpe    Windows PE
+item local    本地启动
+
+choose target && goto ${target}
+
+:winpe
+kernel ${base_url}/wimboot/wimboot
+initrd ${base_url}/winpe/startnet.cmd startnet.cmd
+initrd ${base_url}/winpe/BCD BCD
+initrd ${base_url}/winpe/boot.sdi boot.sdi
+initrd ${base_url}/winpe/boot.wim boot.wim
+boot
+
+:local
+exit

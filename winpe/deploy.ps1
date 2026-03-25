@@ -1,0 +1,45 @@
+$NAS_URL = "http://192.168.100.213:18088/"
+
+# Stop on error
+$ErrorActionPreference = "Stop"
+
+Remove-Item alias:wget -Force -ErrorAction SilentlyContinue
+
+# Download driver injection script to X: drive (RAM disk)
+wget -O x:\Inject-Drivers.ps1 "$NAS_URL/winpe/Inject-Drivers.ps1"
+if ($LASTEXITCODE -ne 0) { throw "Download Inject-Drivers.ps1 failed" }
+
+# Format target disk (assuming disk 0)
+wget -O x:\diskpart.txt "$NAS_URL/winpe/diskpart.txt"
+if ($LASTEXITCODE -ne 0) { throw "Download diskpart.txt failed" }
+
+diskpart /s x:\diskpart.txt
+if ($LASTEXITCODE -ne 0) { throw "diskpart failed" }
+
+# Download Windows image
+wget -c --show-progress -t 0 -T 30 -O w:\install.wim "$NAS_URL/images/win11/25H2/Pro/install.wim"
+if ($LASTEXITCODE -ne 0) { throw "Download install.wim failed" }
+
+# Apply image
+dism /Apply-Image /ImageFile:W:\install.wim /Index:1 /ApplyDir:W:\
+if ($LASTEXITCODE -ne 0) { throw "Apply-Image failed" }
+
+Remove-Item w:\install.wim -Force
+
+# Create Panther directory and copy unattend.xml
+New-Item -Path "W:\Windows\Panther" -ItemType Directory -Force -ErrorAction SilentlyContinue
+wget -t 0 -T 30 -O "W:\Windows\Panther\unattend.xml" "$NAS_URL/winpe/unattend.xml"
+if ($LASTEXITCODE -ne 0) { throw "Download unattend.xml failed" }
+
+# Call driver injection script (interactive selection)
+powershell -ExecutionPolicy Bypass -File 'x:\Inject-Drivers.ps1' -NasUrl $NAS_URL -TargetDrive 'W:'
+if ($LASTEXITCODE -ne 0) { throw "Driver injection failed" }
+
+# Configure bootloader
+W:\Windows\System32\bcdboot.exe W:\Windows /s S: /f UEFI
+if ($LASTEXITCODE -ne 0) { throw "bcdboot failed" }
+
+# Cleanup downloaded script
+Remove-Item x:\Inject-Drivers.ps1 -Force -ErrorAction SilentlyContinue
+
+wpeutil reboot

@@ -1,0 +1,14 @@
+{
+  "models": [
+    {
+      "id": "ThinkBook-14-G6-IRL",
+      "manufacturer": "LENOVO",
+      "driver_url": "http://192.168.100.213:18088/drivers/lenovo/ThinkBook-14-G6-IRL.zip"
+    },
+        {
+      "id": "Acer-N23J3",
+      "manufacturer": "Acer",
+      "driver_url": "http://192.168.100.213:18088/drivers/acer/N23J3.zip"
+    }
+  ]
+}
