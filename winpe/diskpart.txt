@@ -5,7 +5,10 @@ create partition efi size=300
 format fs=fat32 quick label="System"
 assign letter=S
 create partition msr size=16
-create partition primary
+create partition primary size=204800
 format fs=ntfs quick label="Windows"
 assign letter=W
+create partition primary
+format fs=ntfs quick label="Data"
+assign letter=D
 exit

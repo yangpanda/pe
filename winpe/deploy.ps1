@@ -32,11 +32,11 @@ wget -t 0 -T 30 -O "W:\Windows\Panther\unattend.xml" "$NAS_URL/winpe/unattend.xm
 if ($LASTEXITCODE -ne 0) { throw "Download unattend.xml failed" }
 
 # Create Setup Scripts directory and download software installation script
-New-Item -Path "W:\Windows\Setup\Scripts" -ItemType Directory -Force -ErrorAction SilentlyContinue
-wget -t 0 -T 30 -O "W:\Windows\Setup\Scripts\Install-Software.ps1" "$NAS_URL/winpe/Install-Software.ps1"
-if ($LASTEXITCODE -ne 0) { 
-    Write-Warning "Download Install-Software.ps1 failed, software auto-installation will not be available"
-}
+# New-Item -Path "W:\Windows\Setup\Scripts" -ItemType Directory -Force -ErrorAction SilentlyContinue
+# wget -t 0 -T 30 -O "W:\Windows\Setup\Scripts\Install-Software.ps1" "$NAS_URL/winpe/Install-Software.ps1"
+# if ($LASTEXITCODE -ne 0) {
+#     Write-Warning "Download Install-Software.ps1 failed, software auto-installation will not be available"
+# }
 
 # Call driver injection script (interactive selection)
 powershell -ExecutionPolicy Bypass -File 'x:\Inject-Drivers.ps1' -NasUrl $NAS_URL -TargetDrive 'W:'

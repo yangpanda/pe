@@ -9,17 +9,29 @@
     Target system drive letter (where install.wim is applied)
 .PARAMETER ShowAll
     Show all drivers without filtering by manufacturer
+.PARAMETER SkipDrivers
+    Skip driver injection and exit immediately
 .EXAMPLE
     .\Inject-Drivers.ps1 -NasUrl "http://192.168.1.100:8080" -TargetDrive "W:"
+.EXAMPLE
+    .\Inject-Drivers.ps1 -SkipDrivers
 #>
 
 param(
     [string]$NasUrl = "http://192.168.100.213:18088/",
-    
+
     [string]$TargetDrive = "W:",
-    
-    [switch]$ShowAll = $false
+
+    [switch]$ShowAll = $false,
+
+    [switch]$SkipDrivers = $false
 )
+
+# Check if skip drivers is requested
+if ($SkipDrivers) {
+    Write-Host "[SkipDrivers] Driver injection skipped" -ForegroundColor Yellow
+    exit 0
+}
 
 Remove-Item alias:wget -Force -ErrorAction SilentlyContinue
 
@@ -180,6 +192,7 @@ foreach ($c in $choices) {
 }
 
 Write-Host "`n  0   Exit" -ForegroundColor Red
+Write-Host "  88  Skip driver injection" -ForegroundColor Yellow
 Write-Host "  99  Manual URL input" -ForegroundColor Yellow
 
 # ========== Stage 6: User interaction ==========
@@ -191,6 +204,14 @@ do {
     
     if ($input -eq "0") {
         Write-Host "User cancelled" -ForegroundColor Yellow
+        exit 0
+    }
+    elseif ($input -eq "88") {
+        Write-Host "Driver injection skipped by user" -ForegroundColor Yellow
+        # Cleanup manifest before exit
+        if (Test-Path $manifestPath) {
+            Remove-Item $manifestPath -Force -ErrorAction SilentlyContinue
+        }
         exit 0
     }
     elseif ($input -eq "99") {
