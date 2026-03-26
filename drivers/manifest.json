@@ -14,6 +14,16 @@
       "id": "Acer-N23J3",
       "manufacturer": "Acer",
       "driver_url": "http://192.168.100.213:18088/drivers/acer/N23J3.zip"
+    },
+    {
+      "id": "Acer-N23C6",
+      "manufacturer": "Acer",
+      "driver_url": "http://192.168.100.213:18088/drivers/acer/N23C6.zip"
+    },
+    {
+      "id": "Acer-N20C12",
+      "manufacturer": "Acer",
+      "driver_url": "http://192.168.100.213:18088/drivers/acer/N20C12.zip"
     }
   ]
 }
