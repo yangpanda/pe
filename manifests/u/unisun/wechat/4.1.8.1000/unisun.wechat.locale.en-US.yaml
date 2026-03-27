@@ -1,0 +1,13 @@
+# Created using wingetcreate 1.12.8.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: unisun.wechat
+PackageVersion: 4.1.8.1000
+PackageLocale: en-US
+Publisher: unisun
+PackageName: wechat
+License: MIT License
+Copyright: Copyright © 2026 Tencent. All Rights Reserved.
+ShortDescription: 微信电脑版安装程序
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

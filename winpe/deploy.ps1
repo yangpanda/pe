@@ -26,6 +26,17 @@ if ($LASTEXITCODE -ne 0) { throw "Apply-Image failed" }
 
 Remove-Item w:\install.wim -Force
 
+# Download and extract manifests for software installation
+wget -t 0 -T 30 -O "W:\manifests.zip" "$NAS_URL/manifests.zip"
+if ($LASTEXITCODE -ne 0) { throw "Download manifests.zip failed" }
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory("W:\manifests.zip", "W:\manifests")
+Remove-Item "W:\manifests.zip" -Force -ErrorAction SilentlyContinue
+
+wget -t 0 -T 30 -O "W:\manifests\Batch-Install.ps1" "$NAS_URL/winpe/Batch-Install.ps1"
+if ($LASTEXITCODE -ne 0) { throw "Download Batch-Install.ps1 failed" }
+
 # Create Panther directory and copy unattend.xml
 New-Item -Path "W:\Windows\Panther" -ItemType Directory -Force -ErrorAction SilentlyContinue
 wget -t 0 -T 30 -O "W:\Windows\Panther\unattend.xml" "$NAS_URL/winpe/unattend.xml"

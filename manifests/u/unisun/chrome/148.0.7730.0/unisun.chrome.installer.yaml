@@ -1,0 +1,15 @@
+# Created using wingetcreate 1.12.8.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: unisun.chrome
+PackageVersion: 148.0.7730.0
+InstallerType: exe
+InstallerSwitches:
+  Silent: /silent /install
+  SilentWithProgress: /passive /install
+Installers:
+- Architecture: x64
+  InstallerUrl: http://192.168.100.213:18088/packages/ChromeSetup.exe
+  InstallerSha256: 587080D8A05D7C74FFC6C6B55F94D486D20078E81F2598F1C592A026E08BF57D
+ManifestType: installer
+ManifestVersion: 1.12.0

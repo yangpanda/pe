@@ -1,0 +1,15 @@
+# Created using wingetcreate 1.12.8.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: unisun.bandzip
+PackageVersion: "7.40"
+InstallerType: exe
+InstallerSwitches:
+  Silent: /S
+  SilentWithProgress: /auto
+Installers:
+- Architecture: x64
+  InstallerUrl: http://192.168.100.213:18088/packages/BANDIZIP-SETUP-STD-X64.EXE
+  InstallerSha256: 7E8E055425ABA46A519FADEEA02D60065081342AD3A3015FDDB952B170B999DA
+ManifestType: installer
+ManifestVersion: 1.12.0
