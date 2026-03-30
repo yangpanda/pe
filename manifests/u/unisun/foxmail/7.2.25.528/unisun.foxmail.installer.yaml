@@ -3,9 +3,15 @@
 
 PackageIdentifier: unisun.foxmail
 PackageVersion: 7.2.25.528
-InstallerType: nullsoft
+InstallerType: exe
+Scope: machine
+InstallerSwitches:
+  Silent: -silent
+  SilentWithProgress: -silent
+Protocols:
+  - mailto
 Installers:
-- Architecture: x64
+- Architecture: x86
   InstallerUrl: http://192.168.100.213:18088/packages/FoxmailSetup_7.2.25.528.exe
   InstallerSha256: 56A5B875B7A74C66D540C67FFB2EDBF8648044039E5722D632B3F7C6C6944632
 ManifestType: installer
