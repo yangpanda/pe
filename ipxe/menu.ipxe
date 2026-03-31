@@ -1,20 +1,107 @@
 #!ipxe
 
+# ============================================
+#  Configuration
+# ============================================
 set base_url http://192.168.100.213:18088
 
-menu 群晖 PXE 菜单
-item winpe    Windows PE
-item local    本地启动
+# Get network info
+ifopen net0
+set mac_addr ${net0/mac:hexhyp}
+set ip_addr ${net0/ip}
 
-choose target && goto ${target}
+# ============================================
+#  Header Display
+# ============================================
+echo
+echo ============================================
+echo    Windows PE Network Deployment System
+echo ============================================
 
+# ============================================
+#  Main Menu
+# ============================================
+:start
+menu
+
+item --gap --    [ System: ${mac_addr} ]
+item --gap
+item --key 1 winpe    [1] Start Windows PE
+item --gap
+item --key 2 local    [2] Boot from Local Disk
+item --gap
+item --key 3 shell    [3] iPXE Shell
+item --gap --    --------------------------
+item --key 4 config   [4] Configuration
+item --gap
+
+choose selected && goto ${selected}
+
+# ============================================
+#  Boot Windows PE
+# ============================================
 :winpe
+echo
+echo Loading Windows PE...
 kernel ${base_url}/wimboot/wimboot
 initrd ${base_url}/winpe/startnet.cmd startnet.cmd
 initrd ${base_url}/winpe/BCD BCD
 initrd ${base_url}/winpe/boot.sdi boot.sdi
 initrd ${base_url}/winpe/boot.wim boot.wim
-boot
+boot || goto error
 
+# ============================================
+#  Local Boot
+# ============================================
 :local
 exit
+
+# ============================================
+#  iPXE Shell
+# ============================================
+:shell
+echo
+shell
+goto start
+
+# ============================================
+#  Configuration
+# ============================================
+:config
+echo
+echo ============================================
+echo  Configuration
+echo ============================================
+echo  Server URL : ${base_url}
+echo ============================================
+echo
+
+menu Settings
+item --key b back    [B] Back to Main Menu
+item --key u url     [U] Change Server URL
+item --gap
+item --gap --    Current: ${base_url}
+
+choose cfg && goto cfg_${cfg}
+
+:cfg_back
+goto start
+
+:cfg_url
+echo
+echo Current URL: ${base_url}
+echo Enter new URL:
+read base_url
+goto config
+
+# ============================================
+#  Error Handler
+# ============================================
+:error
+echo
+echo ============================================
+echo  ERROR: Boot failed!
+echo ============================================
+echo  Press any key to return to menu...
+prompt
+goto start
